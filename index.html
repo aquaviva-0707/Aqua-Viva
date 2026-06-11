@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agua Viva — Living Waters</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,500&family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --sky:#3BAFC8;--sky-light:#EBF8FC;--teal:#1A8A9F;--teal-dark:#116070;
+  --orange:#F0A020;--orange-light:#FEF3DC;--navy:#0E2A35;--text:#2C3E4A;
+  --muted:#7A9BAA;--border:#D4EDF5;--white:#FFFFFF;--bg:#F4FAFB;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Montserrat',sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--white);border-bottom:1px solid var(--border);padding:0 40px;height:70px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;box-shadow:0 1px 20px rgba(14,42,53,.06);}
+.logo{display:flex;align-items:center;gap:14px;cursor:pointer;}
+.logo-emblem{width:44px;height:44px;border-radius:50%;background:linear-gradient(145deg,var(--sky),var(--teal-dark));display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:700;box-shadow:0 3px 12px rgba(59,175,200,.4);flex-shrink:0;}
+.logo-name{font-size:15px;font-weight:800;color:var(--navy);}
+.logo-tag{font-size:10px;color:var(--muted);}
+.auth-wrap{display:flex;align-items:center;gap:10px;}
+.user-info{display:flex;align-items:center;gap:10px;}
+.user-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--sky),var(--teal));display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700;}
+.user-name{font-size:13px;font-weight:700;color:var(--navy);}
+.admin-badge{font-size:10px;background:var(--orange);color:#fff;padding:2px 7px;border-radius:10px;font-weight:700;}
+.btn-logout{font-size:11px;color:var(--muted);background:none;border:1px solid var(--border);border-radius:6px;padding:4px 10px;cursor:pointer;font-family:inherit;}
+.btn-logout:hover{border-color:var(--sky);color:var(--sky);}
+.btn-login-top{background:var(--sky);color:#fff;border:none;border-radius:8px;padding:8px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;}
+.btn-login-top:hover{background:var(--teal);}
+
+/* ── NAV ── */
+.navbar{background:var(--white);border-bottom:1px solid var(--border);padding:0 40px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:70px;z-index:190;}
+.nav-links{display:flex;}
+.nav-link{padding:15px 18px;font-size:13px;font-weight:600;color:var(--text);text-decoration:none;cursor:pointer;border-bottom:2.5px solid transparent;transition:color .2s,border-color .2s;white-space:nowrap;}
+.nav-link:hover{color:var(--sky);}
+.nav-link.on{color:var(--teal);border-bottom-color:var(--sky);}
+.lang-switch{display:flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;}
+.lang-btn{padding:6px 12px;font-size:11px;font-weight:700;border:none;cursor:pointer;font-family:inherit;background:#fff;color:var(--muted);}
+.lang-btn.on{background:var(--sky);color:#fff;}
+.lang-btn:hover:not(.on){background:var(--sky-light);color:var(--sky);}
+
+/* ── PAGE ── */
+.page{display:none;}
+.page.on{display:block;animation:fadeUp .3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── HERO ── */
+.hero{margin:20px 40px;border-radius:20px;overflow:hidden;background:linear-gradient(130deg,#DDF2F8,#E8F7FC 55%,#FEF4DF);display:flex;align-items:stretch;min-height:270px;position:relative;box-shadow:0 4px 32px rgba(59,175,200,.12);}
+.hero-body{padding:44px 52px;flex:1;position:relative;z-index:1;}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(59,175,200,.12);color:var(--teal);font-size:11px;font-weight:700;letter-spacing:1px;padding:5px 12px;border-radius:20px;margin-bottom:14px;text-transform:uppercase;}
+.hero-h2{font-size:34px;font-weight:900;color:var(--navy);line-height:1.25;margin-bottom:12px;}
+.hero-h2 em{color:var(--sky);font-style:normal;}
+.hero-p{font-size:14px;color:var(--muted);line-height:1.75;margin-bottom:22px;}
+.hero-btn{display:inline-flex;align-items:center;gap:8px;background:var(--sky);color:#fff;border:none;border-radius:11px;padding:12px 22px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 4px 18px rgba(59,175,200,.4);transition:background .2s,transform .15s;}
+.hero-btn:hover{background:var(--teal);transform:translateY(-2px);}
+.hero-visual{width:220px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:72px;opacity:.35;}
+
+/* ── SECTION ── */
+.section{padding:0 40px 24px;}
+.sec-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.sec-grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.sec-title{font-size:14px;font-weight:800;color:var(--navy);}
+.sec-more{font-size:12px;font-weight:700;color:var(--sky);cursor:pointer;background:none;border:none;font-family:inherit;}
+
+/* ── CARD ── */
+.card{background:var(--white);border-radius:16px;border:1px solid var(--border);padding:22px;cursor:pointer;transition:transform .25s,box-shadow .25s;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--sky),var(--teal));opacity:0;transition:opacity .2s;}
+.card:hover{transform:translateY(-4px);box-shadow:0 10px 32px rgba(14,42,53,.1);}
+.card:hover::before{opacity:1;}
+.card-icon{font-size:22px;margin-bottom:9px;}
+.card-tag{font-size:10px;font-weight:700;color:var(--sky);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px;}
+.card-title{font-size:14px;font-weight:800;color:var(--navy);margin-bottom:6px;line-height:1.4;}
+.card-body{font-size:12px;color:var(--muted);line-height:1.7;}
+.card-more{display:inline-block;font-size:12px;font-weight:700;color:var(--sky);margin-top:10px;}
+.card-verse{background:var(--sky-light);border-left:3px solid var(--sky);padding:10px 13px;border-radius:0 8px 8px 0;font-size:12px;color:var(--teal);font-weight:600;line-height:1.7;margin:7px 0 9px;font-style:italic;}
+
+/* ── WRAP ── */
+.wrap{max-width:1100px;margin:0 auto;padding:22px 40px 48px;}
+.page-title{font-size:21px;font-weight:900;color:var(--navy);margin-bottom:4px;}
+.page-title em{color:var(--sky);font-style:normal;}
+.divider{width:32px;height:3px;background:var(--sky);border-radius:2px;margin:7px 0 22px;}
+
+/* ── DAILY WORD ── */
+.food-layout{display:grid;grid-template-columns:220px 1fr;gap:18px;}
+.sidebar-panel{background:var(--white);border-radius:14px;border:1px solid var(--border);padding:16px;}
+.sidebar-panel h3{font-size:12px;font-weight:700;color:var(--navy);margin-bottom:11px;}
+.recent-item{padding:8px 0;border-bottom:1px solid var(--border);font-size:12px;color:var(--text);cursor:pointer;transition:color .15s;line-height:1.4;}
+.recent-item:last-child{border-bottom:none;}
+.recent-item:hover{color:var(--sky);}
+.recent-item.active-dw{color:var(--sky);font-weight:700;}
+.recent-item-date{display:block;font-size:10px;color:var(--muted);margin-top:2px;}
+.food-main{background:var(--white);border-radius:14px;border:1px solid var(--border);padding:28px;}
+.food-date{font-size:11px;color:var(--sky);font-weight:700;margin-bottom:4px;}
+.food-ref{font-size:20px;font-weight:900;color:var(--navy);margin-bottom:14px;font-family:'Playfair Display',serif;}
+.food-quote{background:var(--sky-light);border-left:3px solid var(--sky);padding:13px 16px;border-radius:0 10px 10px 0;font-size:14px;color:var(--teal);font-weight:500;line-height:1.75;margin-bottom:16px;font-style:italic;font-family:'Playfair Display',serif;}
+.food-text{font-size:13px;color:var(--text);line-height:1.9;margin-bottom:18px;}
+.food-apply{background:var(--orange-light);border-radius:10px;padding:13px 15px;font-size:12px;color:var(--text);line-height:1.7;}
+.food-apply strong{color:var(--orange);display:block;margin-bottom:4px;font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;}
+
+/* ── BIBLE ── */
+.bible-cats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:18px;}
+.bible-cat{background:var(--white);border-radius:14px;border:1px solid var(--border);padding:18px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:11px;}
+.bible-cat:hover,.bible-cat.active-bc{border-color:var(--sky);background:var(--sky-light);}
+.bc-icon{width:38px;height:38px;border-radius:10px;background:var(--sky-light);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.bc-text h4{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:2px;}
+.bc-text p{font-size:11px;color:var(--muted);}
+.bible-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.bible-card{background:var(--white);border-radius:14px;border:1px solid var(--border);overflow:hidden;cursor:pointer;transition:all .25s;}
+.bible-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(14,42,53,.1);}
+.bible-card-thumb{height:120px;background:var(--sky-light);display:flex;align-items:center;justify-content:center;font-size:32px;}
+.bible-card-body{padding:14px;}
+.bible-card-tag{font-size:10px;font-weight:700;color:var(--sky);letter-spacing:.5px;text-transform:uppercase;margin-bottom:5px;}
+.bible-card-title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:4px;line-height:1.4;}
+.bible-card-desc{font-size:11px;color:var(--muted);line-height:1.6;}
+
+/* ── BOARD ── */
+.board-layout{display:grid;grid-template-columns:1fr 230px;gap:18px;}
+.board-main{background:var(--white);border-radius:14px;border:1px solid var(--border);overflow:hidden;}
+.board-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.board-head h3{font-size:13px;font-weight:800;color:var(--navy);}
+.btn-write{background:var(--sky);color:#fff;border:none;border-radius:7px;padding:6px 13px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;}
+.btn-write:hover{background:var(--teal);}
+table{width:100%;border-collapse:collapse;}
+thead tr{background:var(--bg);}
+th{padding:9px 13px;font-size:11px;font-weight:700;color:var(--muted);text-align:left;}
+tbody tr{border-top:1px solid var(--border);cursor:pointer;transition:background .15s;}
+tbody tr:hover{background:var(--sky-light);}
+td{padding:11px 13px;font-size:12px;}
+td.td-title{font-weight:600;color:var(--navy);}
+td.td-sub{color:var(--muted);font-size:11px;}
+.paging{display:flex;justify-content:center;gap:5px;padding:11px;}
+.pg{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:#fff;font-size:12px;cursor:pointer;font-family:inherit;}
+.pg.on{background:var(--sky);color:#fff;border-color:var(--sky);}
+.pg:hover:not(.on){border-color:var(--sky);color:var(--sky);}
+.side-panel{background:var(--white);border-radius:14px;border:1px solid var(--border);padding:15px;margin-bottom:13px;}
+.side-panel h3{font-size:12px;font-weight:700;color:var(--navy);margin-bottom:10px;}
+.pop-item{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+.pop-item:last-child{border-bottom:none;}
+.pop-num{width:20px;height:20px;border-radius:50%;background:var(--sky-light);color:var(--sky);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.pop-item p{font-size:12px;color:var(--navy);line-height:1.4;}
+
+/* ── POST DETAIL ── */
+.post-detail{background:#fff;border-radius:14px;border:1px solid var(--border);padding:28px;}
+.post-detail-title{font-size:18px;font-weight:900;color:var(--navy);margin-bottom:9px;line-height:1.4;}
+.post-meta{display:flex;gap:14px;font-size:11px;color:var(--muted);margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.post-body{font-size:13px;color:var(--text);line-height:1.9;margin-bottom:18px;}
+.back-btn{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--muted);background:none;border:none;cursor:pointer;font-family:inherit;margin-bottom:14px;}
+.back-btn:hover{color:var(--sky);}
+
+/* ── COMMENTS ── */
+.comments-section{margin-top:18px;padding-top:18px;border-top:1px solid var(--border);}
+.comments-section h4{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:14px;}
+.comment-item{padding:12px;background:var(--bg);border-radius:10px;margin-bottom:8px;}
+.comment-author{font-size:12px;font-weight:700;color:var(--navy);margin-bottom:3px;}
+.comment-time{font-size:10px;color:var(--muted);margin-left:6px;font-weight:400;}
+.comment-text{font-size:12px;color:var(--text);line-height:1.6;}
+.comment-form{display:flex;gap:8px;margin-top:14px;}
+.comment-form textarea{flex:1;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:12px;font-family:inherit;resize:none;height:60px;background:#fff;}
+.comment-form textarea:focus{outline:none;border-color:var(--sky);}
+.comment-form button{background:var(--sky);color:#fff;border:none;border-radius:8px;padding:0 16px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;}
+
+/* ── NEWS ── */
+.news-filters{display:flex;gap:7px;margin-bottom:18px;flex-wrap:wrap;}
+.nf-btn{padding:6px 15px;border-radius:20px;border:1px solid var(--border);background:var(--white);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--text);transition:all .2s;}
+.nf-btn.on,.nf-btn:hover{background:var(--sky);color:#fff;border-color:var(--sky);}
+.news-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.news-card{background:var(--white);border-radius:14px;border:1px solid var(--border);overflow:hidden;cursor:pointer;transition:all .25s;}
+.news-card:hover{transform:translateY(-4px);box-shadow:0 10px 32px rgba(14,42,53,.1);}
+.nc-thumb{height:130px;background:var(--sky-light);display:flex;align-items:center;justify-content:center;font-size:36px;}
+.nc-body{padding:14px;}
+.nc-tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:7px;display:inline-block;margin-bottom:6px;}
+.t-ev{background:#FEF3DC;color:#A07000;}
+.t-ms{background:#DDF2F8;color:var(--teal);}
+.t-cm{background:#E6F5EC;color:#2E7A4E;}
+.nc-title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:3px;line-height:1.5;}
+.nc-date{font-size:10px;color:var(--muted);}
+
+/* ── ABOUT ── */
+.intro-banner{background:linear-gradient(135deg,var(--teal),var(--teal-dark));border-radius:18px;padding:44px;color:#fff;text-align:center;margin-bottom:22px;}
+.intro-banner h2{font-size:24px;font-weight:900;margin-bottom:9px;}
+.intro-banner p{font-size:13px;opacity:.9;line-height:1.8;max-width:500px;margin:0 auto;}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border-radius:14px;overflow:hidden;margin-bottom:22px;}
+.stat-cell{background:var(--white);padding:18px;text-align:center;}
+.stat-n{font-size:24px;font-weight:900;color:var(--sky);}
+.stat-l{font-size:11px;color:var(--muted);margin-top:4px;}
+.vals{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px;}
+.val-card{background:var(--white);border-radius:14px;border:1px solid var(--border);padding:22px 18px;text-align:center;}
+.val-icon{font-size:26px;margin-bottom:9px;}
+.val-card h3{font-size:13px;font-weight:800;color:var(--navy);margin-bottom:5px;}
+.val-card p{font-size:12px;color:var(--muted);line-height:1.7;}
+
+/* ── ADMIN ── */
+.btn-admin-add{background:linear-gradient(135deg,var(--orange),#D08000);color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:6px;transition:opacity .2s;box-shadow:0 2px 10px rgba(240,160,32,.35);}
+.btn-admin-add:hover{opacity:.88;}
+.page-section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(14,42,53,.55);z-index:500;display:flex;align-items:center;justify-content:center;animation:fadeIn .2s;}
+.modal-overlay.hidden{display:none;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:460px;overflow:hidden;box-shadow:0 20px 60px rgba(14,42,53,.2);}
+.modal-wide{max-width:560px;}
+.modal-head{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.modal-head h3{font-size:15px;font-weight:800;color:var(--navy);}
+.modal-close{background:none;border:none;font-size:18px;cursor:pointer;color:var(--muted);line-height:1;}
+.modal-body{padding:22px 24px 24px;}
+.modal-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:20px;}
+.modal-tab{flex:1;padding:11px;font-size:13px;font-weight:700;border:none;cursor:pointer;font-family:inherit;background:none;color:var(--muted);border-bottom:2px solid transparent;transition:all .2s;}
+.modal-tab.on{color:var(--sky);border-bottom-color:var(--sky);}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--navy);margin-bottom:5px;}
+.field input,.field textarea,.field select{width:100%;border:1px solid var(--border);border-radius:9px;padding:10px 13px;font-size:13px;font-family:inherit;color:var(--text);background:var(--bg);transition:border-color .2s;}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--sky);background:#fff;}
+.field textarea{min-height:100px;resize:vertical;}
+.btn-primary{width:100%;background:var(--sky);color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:8px;transition:background .2s;}
+.btn-primary:hover{background:var(--teal);}
+.btn-secondary{width:100%;background:none;color:var(--muted);border:1px solid var(--border);border-radius:10px;padding:11px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;}
+.btn-secondary:hover{border-color:var(--sky);color:var(--sky);}
+.err{font-size:12px;color:#e53935;margin-bottom:10px;display:none;}
+.err.show{display:block;}
+.hidden{display:none!important;}
+.badge-new{display:inline-block;background:var(--orange);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px;margin-left:4px;vertical-align:middle;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:10px 22px;border-radius:30px;font-size:13px;font-weight:600;opacity:0;transition:all .3s;z-index:999;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── LOADING ── */
+.loading{text-align:center;padding:40px;color:var(--muted);font-size:13px;}
+.spinner{display:inline-block;width:22px;height:22px;border:3px solid var(--border);border-top-color:var(--sky);border-radius:50%;animation:spin .7s linear infinite;margin-bottom:8px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ── SETUP BANNER ── */
+.setup-banner{background:linear-gradient(135deg,#FEF3DC,#fff8ee);border:2px solid var(--orange);border-radius:16px;padding:24px;margin:20px 40px;display:none;}
+.setup-banner.show{display:block;}
+.setup-banner h3{font-size:15px;font-weight:800;color:#A07000;margin-bottom:8px;}
+.setup-banner p{font-size:13px;color:var(--text);line-height:1.7;margin-bottom:12px;}
+.setup-banner code{background:#fff;border:1px solid var(--border);border-radius:6px;padding:2px 7px;font-size:12px;color:var(--teal);}
+.setup-input{display:flex;gap:8px;margin-bottom:8px;}
+.setup-input input{flex:1;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:12px;font-family:inherit;}
+.setup-input button{background:var(--orange);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;}
+
+@media(max-width:768px){
+  .topbar,.navbar{padding:0 16px;}
+  .hero{margin:12px 16px;}
+  .hero-body{padding:24px 20px;}
+  .hero-visual{display:none;}
+  .section,.wrap{padding:0 16px 20px;}
+  .sec-grid3,.bible-grid,.news-grid,.vals{grid-template-columns:1fr;}
+  .sec-grid2,.board-layout,.food-layout{grid-template-columns:1fr;}
+  .stats-row{grid-template-columns:repeat(2,1fr);}
+  .bible-cats{grid-template-columns:repeat(2,1fr);}
+  .nav-link{padding:12px 10px;font-size:12px;}
+}
+</style>
+</head>
+<body>
+
+<!-- SETUP BANNER -->
+<div class="setup-banner" id="setup-banner">
+  <h3>⚙️ Supabase 설정이 필요합니다</h3>
+  <p>아래에 Supabase 프로젝트 URL과 anon key를 입력하세요. 한 번만 입력하면 브라우저에 저장됩니다.<br>
+  Supabase 설정 방법: <strong>SETUP_GUIDE.md</strong> 파일을 참고하세요.</p>
+  <div class="setup-input">
+    <input type="text" id="sb-url-input" placeholder="https://xxxx.supabase.co">
+    <input type="text" id="sb-key-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+    <button onclick="saveSupabaseConfig()">저장</button>
+  </div>
+  <p style="font-size:11px;color:var(--muted);">입력한 값은 이 브라우저에만 저장되며 다른 곳으로 전송되지 않습니다.</p>
+</div>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="logo" onclick="navTo('home')">
+    <div class="logo-emblem">🌊</div>
+    <div>
+      <div class="logo-name">Agua Viva</div>
+      <div class="logo-tag">Living Waters Community</div>
+    </div>
+  </div>
+  <div class="auth-wrap">
+    <div id="auth-before">
+      <button class="btn-login-top" onclick="openModal('login')" id="top-login-btn">Iniciar sesión / Sign In</button>
+    </div>
+    <div id="auth-after" class="hidden">
+      <div class="user-info">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <div>
+          <div class="user-name" id="user-name-display"></div>
+          <span class="admin-badge hidden" id="admin-badge">ADMIN</span>
+        </div>
+        <button class="btn-logout" onclick="doLogout()">Salir</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-links">
+    <span class="nav-link on" id="nav-home"    onclick="navTo('home')"  data-es="🏠 Inicio"       data-en="🏠 Home">🏠 Inicio</span>
+    <span class="nav-link"    id="nav-food"    onclick="navTo('food')"  data-es="📖 Palabra Diaria" data-en="📖 Daily Word">📖 Palabra Diaria</span>
+    <span class="nav-link"    id="nav-bible"   onclick="navTo('bible')" data-es="✨ Estudios"       data-en="✨ Bible Insights">✨ Estudios</span>
+    <span class="nav-link"    id="nav-board"   onclick="navTo('board')" data-es="💬 Foro"           data-en="💬 Forum">💬 Foro</span>
+    <span class="nav-link"    id="nav-news"    onclick="navTo('news')"  data-es="📢 Noticias"       data-en="📢 News">📢 Noticias</span>
+    <span class="nav-link"    id="nav-about"   onclick="navTo('about')" data-es="ℹ️ Nosotros"       data-en="ℹ️ About">ℹ️ Nosotros</span>
+  </div>
+  <div class="lang-switch">
+    <button class="lang-btn on" onclick="setLang('es')">ES</button>
+    <button class="lang-btn"    onclick="setLang('en')">EN</button>
+  </div>
+</nav>
+
+<!-- ════ HOME ════ -->
+<div class="page on" id="p-home">
+  <div class="hero">
+    <div class="hero-body">
+      <div class="hero-badge">🌊 Living Waters</div>
+      <h1 class="hero-h2" id="hero-title">Bienvenidos a<br><em>Agua Viva</em></h1>
+      <p class="hero-p" id="hero-sub">Un espacio de fe, comunidad y Palabra viva para creyentes del mundo hispano y más allá.</p>
+      <button class="hero-btn" onclick="navTo('board')" id="hero-cta">💬 Unirme a la comunidad</button>
+    </div>
+    <div class="hero-visual">🌊</div>
+  </div>
+
+  <div class="section" style="padding-top:24px;">
+    <div class="sec-head">
+      <div class="sec-title" id="home-dw-label">📖 Palabra del Día</div>
+      <button class="sec-more" onclick="navTo('food')" id="home-more-dw">Ver más →</button>
+    </div>
+    <div class="sec-grid3">
+      <div class="card" onclick="navTo('food')">
+        <div class="card-icon">📖</div>
+        <div class="card-tag" id="home-dw-ref">Cargando...</div>
+        <div class="card-verse" id="home-dw-verse" style="font-style:italic;font-size:12px;color:var(--teal);">"..."</div>
+        <span class="card-more" id="home-dw-more">Leer reflexión →</span>
+      </div>
+      <div class="card" onclick="navTo('bible')">
+        <div class="card-icon">✨</div>
+        <div class="card-tag" id="home-bible-tag">ESTUDIOS BÍBLICOS</div>
+        <div class="card-title" id="home-bible-title">Explorando la Palabra</div>
+        <div class="card-body" id="home-bible-body">Historia, geografía, ciencia y más en las Escrituras.</div>
+        <span class="card-more" id="home-bible-more">Ver estudios →</span>
+      </div>
+      <div class="card" onclick="navTo('board')">
+        <div class="card-icon">💬</div>
+        <div class="card-tag" id="home-forum-tag">FORO COMUNITARIO</div>
+        <div class="card-title" id="home-forum-title">Comparte tu fe</div>
+        <div class="card-body" id="home-forum-body">Testimonios, peticiones de oración, preguntas bíblicas y más.</div>
+        <span class="card-more" id="home-forum-more">Ver foro →</span>
+      </div>
+    </div>
+    <div class="sec-grid2">
+      <div class="card" onclick="navTo('news')">
+        <div class="card-icon">📢</div>
+        <div class="card-tag" id="home-news-tag">NOTICIAS</div>
+        <div class="card-title" id="home-news-title">Eventos y Misiones</div>
+        <div class="card-body" id="home-news-body">Actualizaciones de la comunidad global, testimonios y eventos especiales.</div>
+        <span class="card-more" id="home-news-more">Ver noticias →</span>
+      </div>
+      <div class="card" onclick="navTo('about')">
+        <div class="card-icon">🌍</div>
+        <div class="card-tag" id="home-about-tag">NOSOTROS</div>
+        <div class="card-title" id="home-about-title">Comunidad Global</div>
+        <div class="card-body" id="home-about-body">Creyentes de todo el mundo unidos por la Palabra viva.</div>
+        <span class="card-more" id="home-about-more">Conocernos →</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Home Board Preview -->
+  <div class="section">
+    <div class="sec-head">
+      <div class="sec-title" id="home-board-label">💬 Publicaciones Recientes</div>
+      <button class="sec-more" onclick="navTo('board')" id="home-more-board">Ver todo →</button>
+    </div>
+    <div class="board-main" id="home-board-preview">
+      <div class="loading"><div class="spinner"></div><br>Cargando...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ DAILY WORD ════ -->
+<div class="page" id="p-food">
+  <div class="wrap">
+    <div class="page-section-head">
+      <div>
+        <h2 class="page-title" id="food-page-title">📖 <em>Palabra Diaria</em></h2>
+        <div class="divider"></div>
+      </div>
+      <button class="btn-admin-add hidden" id="btn-add-dw" onclick="openDWModal()">✏️ Nuevo Devocional</button>
+    </div>
+    <div class="food-layout">
+      <div class="sidebar-panel">
+        <h3 id="dw-sidebar-title">📋 Devocionales Recientes</h3>
+        <div id="dw-sidebar"><div class="loading" style="padding:20px 0;"><div class="spinner"></div></div></div>
+      </div>
+      <div class="food-main" id="dw-main-content">
+        <div class="loading"><div class="spinner"></div><br>Cargando...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ BIBLE INSIGHTS ════ -->
+<div class="page" id="p-bible">
+  <div class="wrap">
+    <div class="page-section-head">
+      <div>
+        <h2 class="page-title" id="bible-page-title">✨ <em>Estudios Bíblicos</em></h2>
+        <div class="divider"></div>
+      </div>
+      <button class="btn-admin-add hidden" id="btn-add-bible" onclick="openBibleModal()">✏️ Nuevo Artículo</button>
+    </div>
+    <div class="bible-cats">
+      <div class="bible-cat active-bc" id="bc-all" onclick="filterBible('all')">
+        <div class="bc-icon">📚</div><div class="bc-text"><h4 id="bc-all-h">Todos</h4><p id="bc-all-p">Ver todo el contenido</p></div>
+      </div>
+      <div class="bible-cat" id="bc-historia" onclick="filterBible('historia')">
+        <div class="bc-icon">🗺️</div><div class="bc-text"><h4 id="bc-historia-h">Historia Bíblica</h4><p id="bc-historia-p">Contexto histórico</p></div>
+      </div>
+      <div class="bible-cat" id="bc-curiosidades" onclick="filterBible('curiosidades')">
+        <div class="bc-icon">💡</div><div class="bc-text"><h4 id="bc-curiosidades-h">Curiosidades</h4><p id="bc-curiosidades-p">Datos fascinantes</p></div>
+      </div>
+      <div class="bible-cat" id="bc-ciencia" onclick="filterBible('ciencia')">
+        <div class="bc-icon">🔬</div><div class="bc-text"><h4 id="bc-ciencia-h">Ciencia y Biblia</h4><p id="bc-ciencia-p">Fe y razón</p></div>
+      </div>
+      <div class="bible-cat" id="bc-geografia" onclick="filterBible('geografia')">
+        <div class="bc-icon">📍</div><div class="bc-text"><h4 id="bc-geografia-h">Geografía</h4><p id="bc-geografia-p">Lugares bíblicos</p></div>
+      </div>
+      <div class="bible-cat" id="bc-personajes" onclick="filterBible('personajes')">
+        <div class="bc-icon">👤</div><div class="bc-text"><h4 id="bc-personajes-h">Personajes</h4><p id="bc-personajes-p">Figuras de la Biblia</p></div>
+      </div>
+    </div>
+    <div class="bible-grid" id="bible-grid">
+      <div class="loading" style="grid-column:1/-1"><div class="spinner"></div><br>Cargando...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ FORUM ════ -->
+<div class="page" id="p-board">
+  <div class="wrap">
+    <h2 class="page-title" id="board-page-title">💬 <em>Foro Comunitario</em></h2>
+    <div class="divider"></div>
+    <div class="board-layout">
+      <div>
+        <div class="board-main">
+          <div class="board-head">
+            <h3 id="board-all-posts">Todas las publicaciones</h3>
+            <button class="btn-write" id="t-write" onclick="openWriteModal()">✏️ Escribir</button>
+          </div>
+          <div id="board-table-wrap">
+            <div class="loading"><div class="spinner"></div><br>Cargando...</div>
+          </div>
+          <div class="paging" id="board-paging"></div>
+        </div>
+      </div>
+      <div>
+        <div class="side-panel">
+          <h3 id="popular-title">🔥 Publicaciones Populares</h3>
+          <div id="popular-posts"></div>
+        </div>
+        <div class="side-panel">
+          <h3 id="notice-title">📢 Aviso</h3>
+          <p id="notice-text" style="font-size:12px;color:var(--muted);line-height:1.7;">Espacio de intercambio sano y respetuoso entre creyentes. ¡Gracias! 🙏</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ NEWS ════ -->
+<div class="page" id="p-news">
+  <div class="wrap">
+    <h2 class="page-title" id="news-page-title">📢 <em>Noticias</em></h2>
+    <div class="divider"></div>
+    <div class="news-filters">
+      <button class="nf-btn on" onclick="filterNews(this,'all')" id="nf-all">Todo</button>
+      <button class="nf-btn"    onclick="filterNews(this,'event')" id="nf-event">Eventos</button>
+      <button class="nf-btn"    onclick="filterNews(this,'mission')" id="nf-mission">Misiones</button>
+      <button class="nf-btn"    onclick="filterNews(this,'community')" id="nf-community">Comunidad</button>
+    </div>
+    <div class="news-grid" id="news-grid">
+      <div class="loading" style="grid-column:1/-1"><div class="spinner"></div><br>Cargando...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ ABOUT ════ -->
+<div class="page" id="p-about">
+  <div class="wrap">
+    <div class="intro-banner">
+      <h2 id="about-title">Agua Viva — Living Waters</h2>
+      <p id="about-desc">Somos una comunidad cristiana global, unida por la fe en Jesucristo y el amor a la Palabra de Dios. Bienvenidos creyentes de habla hispana y de todo el mundo.</p>
+    </div>
+    <div class="stats-row">
+      <div class="stat-cell"><div class="stat-n" id="stat-members">–</div><div class="stat-l" id="stat-members-l">Miembros</div></div>
+      <div class="stat-cell"><div class="stat-n" id="stat-posts">–</div><div class="stat-l" id="stat-posts-l">Publicaciones</div></div>
+      <div class="stat-cell"><div class="stat-n" id="stat-dw">–</div><div class="stat-l" id="stat-dw-l">Devocionales</div></div>
+      <div class="stat-cell"><div class="stat-n" id="stat-countries">🌍</div><div class="stat-l" id="stat-countries-l">Comunidad Global</div></div>
+    </div>
+    <div class="vals">
+      <div class="val-card"><div class="val-icon">✝️</div><h3 id="val1-t">Fe Bíblica</h3><p id="val1-p">Fundamentados en la Palabra de Dios como guía de vida y fuente de verdad.</p></div>
+      <div class="val-card"><div class="val-icon">🤝</div><h3 id="val2-t">Comunidad</h3><p id="val2-p">Un espacio de amor fraternal donde cada creyente es bienvenido y valorado.</p></div>
+      <div class="val-card"><div class="val-icon">🌍</div><h3 id="val3-t">Misión Global</h3><p id="val3-p">Comprometidos con la Gran Comisión, llevando el evangelio a todas las naciones.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ MODALS ════ -->
+
+<!-- Login Modal -->
+<div class="modal-overlay hidden" id="modal-login">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modal-login-title">Iniciar sesión</h3>
+      <button class="modal-close" onclick="closeModal('login')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-tabs">
+        <button class="modal-tab on" onclick="switchAuthTab('login')" id="tab-login">Iniciar sesión</button>
+        <button class="modal-tab"    onclick="switchAuthTab('signup')" id="tab-signup">Registrarse</button>
+      </div>
+      <!-- Login -->
+      <div id="login-panel">
+        <div class="field"><label id="label-email">📧 Email</label><input type="email" id="login-email" placeholder="tu@email.com"></div>
+        <div class="field"><label id="label-pw">🔒 Contraseña</label><input type="password" id="login-pw" placeholder="Contraseña"></div>
+        <div class="err" id="login-err">Email o contraseña incorrectos.</div>
+        <button class="btn-primary" onclick="doLogin()" id="btn-do-login">Entrar</button>
+      </div>
+      <!-- Signup -->
+      <div id="signup-panel" style="display:none;">
+        <div class="field"><label>📧 Email</label><input type="email" id="reg-email" placeholder="tu@email.com"></div>
+        <div class="field"><label>🔒 Contraseña</label><input type="password" id="reg-pw" placeholder="Mínimo 6 caracteres"></div>
+        <div class="field"><label>👤 Nombre / Username</label><input type="text" id="reg-name" placeholder="Tu nombre en la comunidad"></div>
+        <div class="err" id="reg-err">Error al registrarse.</div>
+        <button class="btn-primary" onclick="doSignup()" id="btn-do-signup">Registrarse</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Write Post Modal -->
+<div class="modal-overlay hidden" id="modal-write">
+  <div class="modal modal-wide">
+    <div class="modal-head">
+      <h3 id="write-modal-title">✏️ Nueva publicación</h3>
+      <button class="modal-close" onclick="closeModal('write')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label id="write-cat-label">🏷️ Categoría</label>
+        <select id="write-cat">
+          <option value="general">💬 General</option>
+          <option value="prayer">🙏 Petición de oración</option>
+          <option value="testimony">✨ Testimonio</option>
+          <option value="mission">✈️ Misiones</option>
+          <option value="question">❓ Pregunta bíblica</option>
+        </select>
+      </div>
+      <div class="field"><label id="write-title-label">📌 Título *</label><input type="text" id="write-title" placeholder="Título de tu publicación"></div>
+      <div class="field"><label id="write-body-label">📝 Contenido *</label><textarea id="write-body" placeholder="Escribe tu mensaje..."></textarea></div>
+      <div class="err" id="write-err">Por favor completa título y contenido.</div>
+      <button class="btn-primary" onclick="submitPost()" id="btn-post-submit">Publicar</button>
+      <button class="btn-secondary" onclick="closeModal('write')" id="btn-post-cancel">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Daily Word Modal (Admin) -->
+<div class="modal-overlay hidden" id="modal-dw">
+  <div class="modal modal-wide">
+    <div class="modal-head">
+      <h3>✏️ Nuevo Devocional</h3>
+      <button class="modal-close" onclick="closeModal('dw')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label>📖 Referencia bíblica *</label><input type="text" id="dw-ref" placeholder="Ej: Juan 3:16"></div>
+      <div class="field"><label>📅 Fecha</label><input type="text" id="dw-date" placeholder="Ej: Lunes, 15 de enero de 2025"></div>
+      <div class="field"><label>💬 Versículo *</label><textarea id="dw-verse" style="min-height:70px;" placeholder="Escribe el versículo completo..."></textarea></div>
+      <div class="field"><label>📝 Reflexión *</label><textarea id="dw-body" placeholder="Desarrolla la reflexión del día..."></textarea></div>
+      <div class="field"><label>✍️ Pregunta de aplicación</label><input type="text" id="dw-question" placeholder="¿Qué puedo aplicar hoy?"></div>
+      <div class="err" id="dw-err">Completa los campos obligatorios.</div>
+      <button class="btn-primary" onclick="submitDW()">Publicar</button>
+      <button class="btn-secondary" onclick="closeModal('dw')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bible Article Modal (Admin) -->
+<div class="modal-overlay hidden" id="modal-bible">
+  <div class="modal modal-wide">
+    <div class="modal-head">
+      <h3>✏️ Nuevo Artículo Bíblico</h3>
+      <button class="modal-close" onclick="closeModal('bible')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label>📌 Título *</label><input type="text" id="bible-ttl" placeholder="Título del artículo"></div>
+      <div class="field">
+        <label>🏷️ Categoría</label>
+        <select id="bible-cat-sel">
+          <option value="historia">🗺️ Historia Bíblica</option>
+          <option value="curiosidades">💡 Curiosidades</option>
+          <option value="ciencia">🔬 Ciencia y Biblia</option>
+          <option value="geografia">📍 Geografía</option>
+          <option value="personajes">👤 Personajes</option>
+        </select>
+      </div>
+      <div class="field"><label>📝 Descripción *</label><input type="text" id="bible-desc" placeholder="Descripción breve"></div>
+      <div class="field"><label>📄 Contenido *</label><textarea id="bible-body" placeholder="Escribe el artículo completo..."></textarea></div>
+      <div class="err" id="bible-err">Completa los campos obligatorios.</div>
+      <button class="btn-primary" onclick="submitBible()">Publicar</button>
+      <button class="btn-secondary" onclick="closeModal('bible')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Post Detail Modal -->
+<div class="modal-overlay hidden" id="modal-post">
+  <div class="modal modal-wide" style="max-width:640px;max-height:85vh;overflow-y:auto;">
+    <div class="modal-head">
+      <h3 id="post-detail-heading">Publicación</h3>
+      <button class="modal-close" onclick="closeModal('post')">✕</button>
+    </div>
+    <div class="modal-body" id="post-detail-body"></div>
+  </div>
+</div>
+
+<!-- Bible Detail Modal -->
+<div class="modal-overlay hidden" id="modal-bible-detail">
+  <div class="modal modal-wide" style="max-width:640px;max-height:85vh;overflow-y:auto;">
+    <div class="modal-head">
+      <h3 id="bible-detail-heading">Artículo</h3>
+      <button class="modal-close" onclick="closeModal('bible-detail')">✕</button>
+    </div>
+    <div class="modal-body" id="bible-detail-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+// CONFIG & SUPABASE INIT
+// ═══════════════════════════════════════════
+const SUPABASE_URL_KEY = 'av_supabase_url';
+const SUPABASE_KEY_KEY = 'av_supabase_key';
+const ADMIN_EMAIL = 'admin@agualiva.com'; // 관리자 이메일 (변경 가능)
+
+let supabase = null;
+let lang = 'es';
+let currentUser = null;
+let allPosts = [];
+let allDW = [];
+let allBible = [];
+let currentPage = 1;
+let currentBibleFilter = 'all';
+let currentDWIndex = 0;
+const PER_PAGE = 10;
+
+function initSupabase() {
+  const url = localStorage.getItem(SUPABASE_URL_KEY);
+  const key = localStorage.getItem(SUPABASE_KEY_KEY);
+  if (url && key) {
+    try {
+      supabase = window.supabase.createClient(url, key);
+      document.getElementById('setup-banner').classList.remove('show');
+      return true;
+    } catch(e) {
+      console.error('Supabase init error:', e);
+      return false;
+    }
+  }
+  document.getElementById('setup-banner').classList.add('show');
+  return false;
+}
+
+function saveSupabaseConfig() {
+  const url = document.getElementById('sb-url-input').value.trim();
+  const key = document.getElementById('sb-key-input').value.trim();
+  if (!url || !key) { showToast('URL과 Key를 모두 입력해주세요'); return; }
+  localStorage.setItem(SUPABASE_URL_KEY, url);
+  localStorage.setItem(SUPABASE_KEY_KEY, key);
+  if (initSupabase()) {
+    showToast('✅ 연결 완료! 페이지를 새로고침합니다...');
+    setTimeout(() => location.reload(), 1500);
+  }
+}
+
+// ═══════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════
+function isAdmin() {
+  return currentUser && currentUser.email === ADMIN_EMAIL;
+}
+
+function updateAuthUI(user) {
+  currentUser = user;
+  const before = document.getElementById('auth-before');
+  const after  = document.getElementById('auth-after');
+  if (user) {
+    before.classList.add('hidden');
+    after.classList.remove('hidden');
+    const name = user.user_metadata?.username || user.email.split('@')[0];
+    document.getElementById('user-avatar').textContent = name[0].toUpperCase();
+    document.getElementById('user-name-display').textContent = name;
+    document.getElementById('admin-badge').classList.toggle('hidden', !isAdmin());
+    document.getElementById('btn-add-dw').classList.toggle('hidden', !isAdmin());
+    document.getElementById('btn-add-bible').classList.toggle('hidden', !isAdmin());
+  } else {
+    before.classList.remove('hidden');
+    after.classList.add('hidden');
+    document.getElementById('admin-badge').classList.add('hidden');
+    document.getElementById('btn-add-dw').classList.add('hidden');
+    document.getElementById('btn-add-bible').classList.add('hidden');
+  }
+}
+
+async function doLogin() {
+  if (!supabase) { showToast('⚠️ Supabase 설정이 필요합니다'); return; }
+  const email = document.getElementById('login-email').value.trim();
+  const pw    = document.getElementById('login-pw').value;
+  if (!email || !pw) { document.getElementById('login-err').classList.add('show'); return; }
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password: pw });
+  if (error) {
+    document.getElementById('login-err').classList.add('show');
+    document.getElementById('login-err').textContent = error.message;
+  } else {
+    updateAuthUI(data.user);
+    closeModal('login');
+    const name = data.user.user_metadata?.username || data.user.email.split('@')[0];
+    showToast(`🙏 ¡Bienvenido, ${name}!`);
+  }
+}
+
+async function doSignup() {
+  if (!supabase) { showToast('⚠️ Supabase 설정이 필요합니다'); return; }
+  const email    = document.getElementById('reg-email').value.trim();
+  const pw       = document.getElementById('reg-pw').value;
+  const username = document.getElementById('reg-name').value.trim();
+  const errEl    = document.getElementById('reg-err');
+  if (!email || !pw || !username) { errEl.textContent = 'Por favor completa todos los campos.'; errEl.classList.add('show'); return; }
+  if (pw.length < 6) { errEl.textContent = 'La contraseña debe tener al menos 6 caracteres.'; errEl.classList.add('show'); return; }
+  const { data, error } = await supabase.auth.signUp({
+    email, password: pw,
+    options: { data: { username } }
+  });
+  if (error) { errEl.textContent = error.message; errEl.classList.add('show'); }
+  else {
+    closeModal('login');
+    showToast('✅ ¡Registro exitoso! Por favor verifica tu email.');
+  }
+}
+
+async function doLogout() {
+  if (supabase) await supabase.auth.signOut();
+  updateAuthUI(null);
+  showToast('👋 Hasta luego');
+}
+
+// ═══════════════════════════════════════════
+// DATA LOADING
+// ═══════════════════════════════════════════
+
+// Seed data fallback (when Supabase not connected)
+const SEED_DW = [
+  {id:'dw001', bible_ref:'2 John 1:12',
+   date_label:'Viernes, 15 de noviembre de 2024', date_short:'11.15',
+   verse:'"Teniendo muchas cosas que escribiros, no he querido hacerlo por medio de papel y tinta, pues espero ir a vosotros y hablar cara a cara, para que nuestro gozo sea cumplido."',
+   body:'Este pasaje nos recuerda que la comunión verdadera no ocurre solo a través de palabras escritas, sino también a través del encuentro personal y cara a cara.\n\nCuando el Señor nos llama, exige una entrega total. Esa entrega no nace del temor, sino del amor genuino y sincero.',
+   question:'¿Cuál es una cosa concreta que puedo practicar hoy como discípulo del Señor?',
+   created_at: new Date().toISOString()},
+  {id:'dw002', bible_ref:'Philippians 4:13',
+   date_label:'Jueves, 14 de noviembre de 2024', date_short:'11.14',
+   verse:'"Todo lo puedo en Cristo que me fortalece."',
+   body:'Esta declaración del apóstol Pablo no es un eslogan motivacional — es una confesión de fe nacida de la experiencia del sufrimiento y la gracia.',
+   question:'¿En qué área de mi vida necesito hoy depender más de la fortaleza de Cristo?',
+   created_at: new Date().toISOString()},
+];
+
+const SEED_POSTS = [
+  {id:'s001', title:'Aviso — Normas de uso de la comunidad', author_name:'Admin', category:'general', body:'Bienvenidos. Por favor mantengan un ambiente de respeto y amor fraternal.', views:1234, is_pinned:true, created_at:new Date().toISOString(), comment_count:0},
+  {id:'s002', title:'Noticias misioneras desde España 🇪🇸', author_name:'MisioneroA', category:'mission', body:'¡Dios está obrando de manera poderosa! Esta semana tuvimos 3 nuevas familias.', views:138, is_pinned:false, created_at:new Date().toISOString(), comment_count:1},
+  {id:'s003', title:'Desafío de trivia bíblica — ¡Participemos! 📖', author_name:'ReyBíblico', category:'question', body:'¿Cuántos años vivió Matusalén según la Biblia?', views:317, is_pinned:false, created_at:new Date().toISOString(), comment_count:1},
+  {id:'s004', title:'Petición de oración — por la salud de mi familia 🙏', author_name:'Amor', category:'prayer', body:'Mi madre está hospitalizada y necesitamos la gracia de Dios.', views:92, is_pinned:false, created_at:new Date().toISOString(), comment_count:1},
+  {id:'s005', title:'Gratitud — bendiciones del culto de esta semana', author_name:'Esperanza', category:'testimony', body:'¡Este domingo fue un culto muy especial! Gracias Señor por tu Palabra viva.', views:47, is_pinned:false, created_at:new Date().toISOString(), comment_count:0},
+];
+
+const SEED_BIBLE = [
+  {id:'b001', title:'Explorando historias fascinantes de la Biblia', category:'historia', description:'Descubrimos de forma sencilla las historias y el contexto histórico de las Escrituras.', body:'La Biblia es el libro más fascinante jamás escrito. Sus historias han moldeado civilizaciones enteras y siguen resonando hoy.', created_at:new Date().toISOString()},
+  {id:'b002', title:'Historias bíblicas y su significado profundo', category:'curiosidades', description:'El profundo significado de las Escrituras conectado a la vida cotidiana.', body:'Cada historia en la Biblia tiene capas de significado. Desde los relatos más conocidos hasta los versículos aparentemente simples.', created_at:new Date().toISOString()},
+  {id:'b003', title:'El mundo bíblico visto desde la ciencia moderna', category:'ciencia', description:'Comprendemos los eventos bíblicos desde una perspectiva científica contemporánea.', body:'La ciencia moderna arroja nueva luz sobre muchos eventos descritos en la Biblia.', created_at:new Date().toISOString()},
+  {id:'b004', title:'Lugares y geografía en la Biblia', category:'geografia', description:'La historia real y la geografía de los lugares mencionados en las Escrituras.', body:'La Tierra Santa es un mosaico de historia y fe. Cada ciudad, cada valle, cada monte tiene una historia que contar.', created_at:new Date().toISOString()},
+];
+
+const SEED_NEWS = [
+  {id:'n001', title:'Asamblea especial para explorar las actividades misioneras', category:'event', icon:'⛪', created_at:new Date().toISOString()},
+  {id:'n002', title:'Informe desde el campo misionero: noticias y testimonios', category:'mission', icon:'✈️', created_at:new Date().toISOString()},
+  {id:'n003', title:'La red cristiana global conecta 10 nuevos países', category:'community', icon:'🌍', created_at:new Date().toISOString()},
+];
+
+async function loadDW() {
+  if (!supabase) { allDW = [...SEED_DW]; return; }
+  try {
+    const { data, error } = await supabase.from('daily_words').select('*').order('created_at', { ascending: false });
+    allDW = (error || !data || !data.length) ? [...SEED_DW] : data;
+  } catch(e) { allDW = [...SEED_DW]; }
+}
+
+async function loadPosts() {
+  if (!supabase) { allPosts = [...SEED_POSTS]; return; }
+  try {
+    const { data, error } = await supabase.from('posts').select('*').order('is_pinned', { ascending: false }).order('created_at', { ascending: false });
+    allPosts = (error || !data) ? [...SEED_POSTS] : data;
+  } catch(e) { allPosts = [...SEED_POSTS]; }
+}
+
+async function loadBible() {
+  if (!supabase) { allBible = [...SEED_BIBLE]; return; }
+  try {
+    const { data, error } = await supabase.from('bible_articles').select('*').order('created_at', { ascending: false });
+    allBible = (error || !data) ? [...SEED_BIBLE] : data;
+  } catch(e) { allBible = [...SEED_BIBLE]; }
+}
+
+// ═══════════════════════════════════════════
+// RENDER FUNCTIONS
+// ═══════════════════════════════════════════
+
+// ── Daily Word ──
+function renderDW() {
+  const sidebar = document.getElementById('dw-sidebar');
+  if (!sidebar) return;
+  if (!allDW.length) { sidebar.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:8px 0;">No hay devocionales aún.</div>'; return; }
+  sidebar.innerHTML = allDW.map((d, i) => `
+    <div class="recent-item ${i === currentDWIndex ? 'active-dw' : ''}" onclick="selectDW(${i})">
+      ${esc(d.bible_ref)}
+      <span class="recent-item-date">${esc(d.date_short || formatDateShort(d.created_at))}</span>
+    </div>`).join('');
+  renderDWMain(currentDWIndex);
+  // Update home card
+  if (allDW.length) {
+    const latest = allDW[0];
+    const ref = document.getElementById('home-dw-ref');
+    const verse = document.getElementById('home-dw-verse');
+    if (ref) ref.textContent = latest.bible_ref;
+    if (verse) verse.textContent = `"${(latest.verse||'').substring(0, 90)}..."`;
+  }
+}
+
+function selectDW(i) { currentDWIndex = i; renderDW(); }
+
+function renderDWMain(i) {
+  const d = allDW[i];
+  if (!d) { document.getElementById('dw-main-content').innerHTML = '<div class="loading">No hay devocionales.</div>'; return; }
+  const applyLabel = lang === 'en' ? "TODAY'S APPLICATION QUESTION" : 'PREGUNTA DE APLICACIÓN';
+  document.getElementById('dw-main-content').innerHTML = `
+    <div class="food-date">${esc(d.date_label || formatDateFull(d.created_at))}</div>
+    <div class="food-ref">${esc(d.bible_ref)}</div>
+    <div class="food-quote">${esc(d.verse)}</div>
+    <div class="food-text">${esc(d.body).replace(/\n/g,'<br>')}</div>
+    ${d.question ? `<div class="food-apply"><strong>✍️ ${applyLabel}</strong>${esc(d.question)}</div>` : ''}`;
+}
+
+// ── Forum Board ──
+function renderBoard() {
+  const wrap = document.getElementById('board-table-wrap');
+  if (!wrap) return;
+  const pinned = allPosts.filter(p => p.is_pinned);
+  const normal = allPosts.filter(p => !p.is_pinned);
+  const totalNormal = normal.length;
+  const totalPages = Math.ceil(totalNormal / PER_PAGE);
+  const pageData = normal.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
+  const display = [...pinned, ...pageData];
+  if (!display.length) { wrap.innerHTML = '<div class="loading">No hay publicaciones aún.</div>'; renderPaging(0); return; }
+  const noLabel  = lang === 'en' ? 'No.' : 'N°';
+  const titleLabel = lang === 'en' ? 'Title' : 'Título';
+  const authorLabel = lang === 'en' ? 'Author' : 'Autor';
+  const dateLabel = lang === 'en' ? 'Date' : 'Fecha';
+  const viewsLabel = lang === 'en' ? 'Views' : 'Vistas';
+  wrap.innerHTML = `<table>
+    <thead><tr>
+      <th>${noLabel}</th><th>${titleLabel}</th><th>${authorLabel}</th><th>${dateLabel}</th><th>${viewsLabel}</th>
+    </tr></thead>
+    <tbody>
+    ${display.map((p, i) => `
+      <tr onclick="openPost('${p.id}')">
+        <td class="td-sub">${p.is_pinned ? '📌' : totalNormal - ((currentPage-1)*PER_PAGE + (i - pinned.length))}</td>
+        <td class="td-title">${p.is_pinned ? '<strong>' : ''}${esc(p.title)}${p.is_pinned ? '</strong>' : ''}</td>
+        <td class="td-sub">${esc(p.author_name || 'Unknown')}</td>
+        <td class="td-sub">${formatDateShort(p.created_at)}</td>
+        <td class="td-sub">${p.views || 0}</td>
+      </tr>`).join('')}
+    </tbody>
+  </table>`;
+  renderPaging(totalPages);
+  // Popular posts
+  const popular = [...allPosts].sort((a,b) => (b.views||0)-(a.views||0)).slice(0,5);
+  document.getElementById('popular-posts').innerHTML = popular.map((p,i) => `
+    <div class="pop-item" onclick="openPost('${p.id}')">
+      <div class="pop-num">${i+1}</div>
+      <p>${esc(p.title)}</p>
+    </div>`).join('');
+  // Home preview
+  renderHomeBoardPreview();
+}
+
+function renderHomeBoardPreview() {
+  const el = document.getElementById('home-board-preview');
+  if (!el) return;
+  const preview = allPosts.slice(0, 5);
+  if (!preview.length) { el.innerHTML = '<div class="loading">No hay publicaciones aún.</div>'; return; }
+  el.innerHTML = `<table>
+    <thead><tr><th>Título</th><th>Autor</th><th>Fecha</th></tr></thead>
+    <tbody>
+    ${preview.map(p => `
+      <tr onclick="openPost('${p.id}')">
+        <td class="td-title">${p.is_pinned ? '📌 ' : ''}${esc(p.title)}</td>
+        <td class="td-sub">${esc(p.author_name||'Unknown')}</td>
+        <td class="td-sub">${formatDateShort(p.created_at)}</td>
+      </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+function renderPaging(total) {
+  const el = document.getElementById('board-paging');
+  if (!el) return;
+  el.innerHTML = '';
+  for (let i = 1; i <= total; i++) {
+    const b = document.createElement('button');
+    b.className = 'pg' + (i === currentPage ? ' on' : '');
+    b.textContent = i;
+    b.onclick = () => { currentPage = i; renderBoard(); };
+    el.appendChild(b);
+  }
+}
+
+// ── Bible Grid ──
+const BIBLE_CAT_ICONS = {historia:'🗺️', curiosidades:'💡', ciencia:'🔬', geografia:'📍', personajes:'👤'};
+function getBibleCatLabel(cat) {
+  const labels = { es:{historia:'Historia',curiosidades:'Curiosidades',ciencia:'Ciencia y Biblia',geografia:'Geografía',personajes:'Personajes'},
+                   en:{historia:'History',curiosidades:'Trivia',ciencia:'Science & Bible',geografia:'Geography',personajes:'Characters'} };
+  return (labels[lang]||labels.es)[cat] || cat;
+}
+
+function filterBible(cat) {
+  currentBibleFilter = cat;
+  document.querySelectorAll('.bible-cat').forEach(el => el.classList.remove('active-bc'));
+  const el = document.getElementById('bc-' + cat);
+  if (el) el.classList.add('active-bc');
+  renderBibleGrid();
+}
+
+function renderBibleGrid() {
+  const grid = document.getElementById('bible-grid');
+  if (!grid) return;
+  const items = currentBibleFilter === 'all' ? allBible : allBible.filter(b => b.category === currentBibleFilter);
+  const emptyMsg = lang === 'en' ? 'No articles yet.' : 'No hay artículos aún.';
+  if (!items.length) { grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);font-size:13px;">${emptyMsg}</div>`; return; }
+  grid.innerHTML = items.map(b => `
+    <div class="bible-card" onclick="openBibleDetail('${b.id}')">
+      <div class="bible-card-thumb">${BIBLE_CAT_ICONS[b.category] || '📖'}</div>
+      <div class="bible-card-body">
+        <div class="bible-card-tag">${getBibleCatLabel(b.category)}</div>
+        <div class="bible-card-title">${esc(b.title)}</div>
+        <div class="bible-card-desc">${esc(b.description||'')}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ── News ──
+let currentNewsFilter = 'all';
+function renderNews() {
+  const grid = document.getElementById('news-grid');
+  if (!grid) return;
+  const icons = {event:'⛪',mission:'✈️',community:'🌍',education:'📚'};
+  const tagClass = {event:'t-ev',mission:'t-ms',community:'t-cm',education:'t-ev'};
+  const tagLabels = {es:{event:'Evento',mission:'Misión',community:'Comunidad',education:'Educación'},
+                     en:{event:'Event',mission:'Mission',community:'Community',education:'Education'}};
+  const news = currentNewsFilter === 'all' ? allBible.length ? SEED_NEWS : SEED_NEWS : SEED_NEWS.filter(n => n.category === currentNewsFilter);
+  grid.innerHTML = news.map(n => `
+    <div class="news-card">
+      <div class="nc-thumb">${n.icon || icons[n.category] || '📢'}</div>
+      <div class="nc-body">
+        <span class="nc-tag ${tagClass[n.category]||'t-cm'}">${(tagLabels[lang]||tagLabels.es)[n.category]||n.category}</span>
+        <div class="nc-title">${esc(n.title)}</div>
+        <div class="nc-date">${formatDateShort(n.created_at)}</div>
+      </div>
+    </div>`).join('');
+}
+
+function filterNews(btn, cat) {
+  document.querySelectorAll('.nf-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  currentNewsFilter = cat;
+  renderNews();
+}
+
+// ── About Stats ──
+async function renderAboutStats() {
+  let memberCount = '–', postCount = allPosts.length, dwCount = allDW.length;
+  if (supabase) {
+    try {
+      const { count } = await supabase.from('profiles').select('*', { count: 'exact', head: true });
+      if (count !== null) memberCount = count;
+    } catch(e) {}
+  }
+  document.getElementById('stat-members').textContent = memberCount;
+  document.getElementById('stat-posts').textContent = postCount;
+  document.getElementById('stat-dw').textContent = dwCount;
+}
+
+// ═══════════════════════════════════════════
+// POST ACTIONS
+// ═══════════════════════════════════════════
+async function openPost(id) {
+  const post = allPosts.find(p => p.id === id);
+  if (!post) return;
+  // Increment views
+  if (supabase) {
+    supabase.from('posts').update({ views: (post.views || 0) + 1 }).eq('id', id).then(() => {});
+  }
+  post.views = (post.views || 0) + 1;
+  // Load comments
+  let comments = [];
+  if (supabase) {
+    try {
+      const { data } = await supabase.from('comments').select('*').eq('post_id', id).order('created_at');
+      comments = data || [];
+    } catch(e) {}
+  }
+  const catMap = {general:'💬 General', prayer:'🙏 Oración', testimony:'✨ Testimonio', mission:'✈️ Misiones', question:'❓ Pregunta'};
+  document.getElementById('post-detail-heading').textContent = post.title;
+  document.getElementById('post-detail-body').innerHTML = `
+    <div class="post-meta">
+      <span>${catMap[post.category] || post.category}</span>
+      <span>👤 ${esc(post.author_name||'Unknown')}</span>
+      <span>📅 ${formatDateShort(post.created_at)}</span>
+      <span>👁 ${post.views}</span>
+    </div>
+    <div class="post-body">${esc(post.body).replace(/\n/g,'<br>')}</div>
+    <div class="comments-section">
+      <h4 id="comments-heading">${lang==='en'?'Comments':'Comentarios'} (${comments.length})</h4>
+      <div id="comments-list">
+        ${comments.length ? comments.map(c => `
+          <div class="comment-item">
+            <div class="comment-author">${esc(c.author_name||'Unknown')}<span class="comment-time">${formatDateShort(c.created_at)}</span></div>
+            <div class="comment-text">${esc(c.body)}</div>
+          </div>`).join('') : `<div style="color:var(--muted);font-size:12px;padding:8px 0;">No hay comentarios aún.</div>`}
+      </div>
+      ${currentUser ? `
+        <div class="comment-form">
+          <textarea id="comment-input" placeholder="${lang==='en'?'Write a comment...':'Escribe un comentario...'}"></textarea>
+          <button onclick="submitComment('${id}')">${lang==='en'?'Send':'Enviar'}</button>
+        </div>` : `<p style="font-size:12px;color:var(--muted);margin-top:12px;cursor:pointer;" onclick="closeModal('post');openModal('login');">${lang==='en'?'Log in to comment →':'Inicia sesión para comentar →'}</p>`}
+    </div>`;
+  openModal('post');
+  renderBoard();
+}
+
+async function submitComment(postId) {
+  if (!currentUser) { showToast('Debes iniciar sesión'); return; }
+  const body = document.getElementById('comment-input')?.value.trim();
+  if (!body) return;
+  const name = currentUser.user_metadata?.username || currentUser.email.split('@')[0];
+  if (supabase) {
+    const { error } = await supabase.from('comments').insert({ post_id: postId, author_id: currentUser.id, author_name: name, body });
+    if (error) { showToast('Error al enviar comentario'); return; }
+  }
+  showToast('✅ Comentario enviado');
+  openPost(postId);
+}
+
+async function submitPost() {
+  if (!currentUser) { showToast('Debes iniciar sesión para publicar'); openModal('login'); return; }
+  const title = document.getElementById('write-title').value.trim();
+  const body  = document.getElementById('write-body').value.trim();
+  const cat   = document.getElementById('write-cat').value;
+  if (!title || !body) { document.getElementById('write-err').classList.add('show'); return; }
+  const name = currentUser.user_metadata?.username || currentUser.email.split('@')[0];
+  const newPost = { title, body, category: cat, author_id: currentUser.id, author_name: name, views: 0, is_pinned: false };
+  if (supabase) {
+    const { data, error } = await supabase.from('posts').insert(newPost).select().single();
+    if (error) { showToast('Error al publicar: ' + error.message); return; }
+    allPosts.unshift(data);
+  } else {
+    allPosts.unshift({ ...newPost, id: 'local_' + Date.now(), created_at: new Date().toISOString() });
+  }
+  closeModal('write');
+  document.getElementById('write-title').value = '';
+  document.getElementById('write-body').value = '';
+  renderBoard();
+  showToast('✅ ¡Publicado con éxito!');
+}
+
+// ── Admin: Daily Word ──
+function openDWModal() { if (!isAdmin()) return; openModal('dw'); }
+async function submitDW() {
+  const ref     = document.getElementById('dw-ref').value.trim();
+  const verse   = document.getElementById('dw-verse').value.trim();
+  const body    = document.getElementById('dw-body').value.trim();
+  const dateLabel = document.getElementById('dw-date').value.trim();
+  const question  = document.getElementById('dw-question').value.trim();
+  if (!ref || !verse || !body) { document.getElementById('dw-err').classList.add('show'); return; }
+  const now = new Date();
+  const dateShort = `${now.getMonth()+1}.${now.getDate()}`;
+  const newDW = { bible_ref: ref, verse, body, question, date_label: dateLabel || formatDateFull(now.toISOString()), date_short: dateShort };
+  if (supabase) {
+    const { data, error } = await supabase.from('daily_words').insert(newDW).select().single();
+    if (error) { showToast('Error: ' + error.message); return; }
+    allDW.unshift(data);
+  } else {
+    allDW.unshift({ ...newDW, id: 'local_' + Date.now(), created_at: now.toISOString() });
+  }
+  closeModal('dw');
+  currentDWIndex = 0;
+  renderDW();
+  showToast('✅ Devocional publicado');
+}
+
+// ── Admin: Bible Article ──
+function openBibleModal() { if (!isAdmin()) return; openModal('bible'); }
+async function submitBible() {
+  const title = document.getElementById('bible-ttl').value.trim();
+  const desc  = document.getElementById('bible-desc').value.trim();
+  const body  = document.getElementById('bible-body').value.trim();
+  const cat   = document.getElementById('bible-cat-sel').value;
+  if (!title || !desc || !body) { document.getElementById('bible-err').classList.add('show'); return; }
+  const newArticle = { title, description: desc, body, category: cat };
+  if (supabase) {
+    const { data, error } = await supabase.from('bible_articles').insert(newArticle).select().single();
+    if (error) { showToast('Error: ' + error.message); return; }
+    allBible.unshift(data);
+  } else {
+    allBible.unshift({ ...newArticle, id: 'local_' + Date.now(), created_at: new Date().toISOString() });
+  }
+  closeModal('bible');
+  renderBibleGrid();
+  showToast('✅ Artículo publicado');
+}
+
+function openBibleDetail(id) {
+  const b = allBible.find(x => x.id === id);
+  if (!b) return;
+  document.getElementById('bible-detail-heading').textContent = b.title;
+  document.getElementById('bible-detail-body').innerHTML = `
+    <div style="margin-bottom:12px;">
+      <span style="font-size:11px;font-weight:700;color:var(--sky);">${getBibleCatLabel(b.category)}</span>
+      <span style="font-size:11px;color:var(--muted);margin-left:10px;">📅 ${formatDateShort(b.created_at)}</span>
+    </div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:16px;font-style:italic;">${esc(b.description||'')}</div>
+    <div style="font-size:13px;color:var(--text);line-height:1.9;">${esc(b.body).replace(/\n/g,'<br>')}</div>`;
+  openModal('bible-detail');
+}
+
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+const pages = ['home','food','bible','board','news','about'];
+function navTo(id) {
+  pages.forEach(p => {
+    document.getElementById('p-' + p)?.classList.remove('on');
+    document.getElementById('nav-' + p)?.classList.remove('on');
+  });
+  document.getElementById('p-' + id)?.classList.add('on');
+  document.getElementById('nav-' + id)?.classList.add('on');
+  window.scrollTo(0, 0);
+  if (id === 'about') renderAboutStats();
+}
+
+// ═══════════════════════════════════════════
+// MODAL HELPERS
+// ═══════════════════════════════════════════
+function openModal(id) { document.getElementById('modal-' + id)?.classList.remove('hidden'); }
+function closeModal(id) { document.getElementById('modal-' + id)?.classList.add('hidden'); document.querySelectorAll('.err').forEach(e=>e.classList.remove('show')); }
+
+function switchAuthTab(tab) {
+  document.getElementById('login-panel').style.display = tab === 'login' ? '' : 'none';
+  document.getElementById('signup-panel').style.display = tab === 'signup' ? '' : 'none';
+  document.getElementById('tab-login').classList.toggle('on', tab === 'login');
+  document.getElementById('tab-signup').classList.toggle('on', tab === 'signup');
+}
+
+// Click outside to close modal
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.add('hidden'); });
+});
+
+// ═══════════════════════════════════════════
+// LANGUAGE
+// ═══════════════════════════════════════════
+const TEXTS = {
+  es: {
+    'hero-title': 'Bienvenidos a<br><em>Agua Viva</em>',
+    'hero-sub': 'Un espacio de fe, comunidad y Palabra viva para creyentes del mundo hispano y más allá.',
+    'hero-cta': '💬 Unirme a la comunidad',
+    'home-dw-label': '📖 Palabra del Día',
+    'home-board-label': '💬 Publicaciones Recientes',
+    'home-more-dw': 'Ver más →', 'home-more-board': 'Ver todo →',
+    'home-bible-tag': 'ESTUDIOS BÍBLICOS', 'home-bible-title': 'Explorando la Palabra', 'home-bible-body': 'Historia, geografía, ciencia y más en las Escrituras.', 'home-bible-more': 'Ver estudios →',
+    'home-forum-tag': 'FORO COMUNITARIO', 'home-forum-title': 'Comparte tu fe', 'home-forum-body': 'Testimonios, peticiones de oración, preguntas bíblicas y más.', 'home-forum-more': 'Ver foro →',
+    'home-news-tag': 'NOTICIAS', 'home-news-title': 'Eventos y Misiones', 'home-news-body': 'Actualizaciones de la comunidad global.', 'home-news-more': 'Ver noticias →',
+    'home-about-tag': 'NOSOTROS', 'home-about-title': 'Comunidad Global', 'home-about-body': 'Creyentes de todo el mundo unidos por la Palabra viva.', 'home-about-more': 'Conocernos →',
+    'food-page-title': '📖 <em>Palabra Diaria</em>', 'dw-sidebar-title': '📋 Devocionales Recientes', 'btn-add-dw': '✏️ Nuevo Devocional',
+    'bible-page-title': '✨ <em>Estudios Bíblicos</em>', 'btn-add-bible': '✏️ Nuevo Artículo',
+    'board-page-title': '💬 <em>Foro Comunitario</em>', 'board-all-posts': 'Todas las publicaciones', 't-write': '✏️ Escribir',
+    'popular-title': '🔥 Publicaciones Populares', 'notice-title': '📢 Aviso', 'notice-text': 'Espacio de intercambio sano y respetuoso entre creyentes. ¡Gracias! 🙏',
+    'news-page-title': '📢 <em>Noticias</em>', 'nf-all': 'Todo', 'nf-event': 'Eventos', 'nf-mission': 'Misiones', 'nf-community': 'Comunidad',
+    'about-title': 'Agua Viva — Living Waters', 'about-desc': 'Somos una comunidad cristiana global, unida por la fe en Jesucristo y el amor a la Palabra de Dios.',
+    'stat-members-l': 'Miembros', 'stat-posts-l': 'Publicaciones', 'stat-dw-l': 'Devocionales', 'stat-countries-l': 'Comunidad Global',
+    'val1-t': 'Fe Bíblica', 'val1-p': 'Fundamentados en la Palabra de Dios.', 'val2-t': 'Comunidad', 'val2-p': 'Un espacio de amor fraternal.', 'val3-t': 'Misión Global', 'val3-p': 'Comprometidos con la Gran Comisión.',
+    'top-login-btn': 'Iniciar sesión / Sign In',
+    'bc-all-h': 'Todos', 'bc-all-p': 'Ver todo el contenido',
+    'bc-historia-h': 'Historia Bíblica', 'bc-historia-p': 'Contexto histórico',
+    'bc-curiosidades-h': 'Curiosidades', 'bc-curiosidades-p': 'Datos fascinantes',
+    'bc-ciencia-h': 'Ciencia y Biblia', 'bc-ciencia-p': 'Fe y razón',
+    'bc-geografia-h': 'Geografía', 'bc-geografia-p': 'Lugares bíblicos',
+    'bc-personajes-h': 'Personajes', 'bc-personajes-p': 'Figuras de la Biblia',
+  },
+  en: {
+    'hero-title': 'Welcome to<br><em>Living Waters</em>',
+    'hero-sub': 'A space of faith, community, and living Word for believers around the world.',
+    'hero-cta': '💬 Join the community',
+    'home-dw-label': '📖 Daily Word',
+    'home-board-label': '💬 Recent Posts',
+    'home-more-dw': 'See more →', 'home-more-board': 'See all →',
+    'home-bible-tag': 'BIBLE INSIGHTS', 'home-bible-title': 'Exploring Scripture', 'home-bible-body': 'History, geography, science and more in the Scriptures.', 'home-bible-more': 'View studies →',
+    'home-forum-tag': 'COMMUNITY FORUM', 'home-forum-title': 'Share your faith', 'home-forum-body': 'Testimonies, prayer requests, Bible questions and more.', 'home-forum-more': 'View forum →',
+    'home-news-tag': 'NEWS', 'home-news-title': 'Events & Missions', 'home-news-body': 'Updates from the global community.', 'home-news-more': 'View news →',
+    'home-about-tag': 'ABOUT', 'home-about-title': 'Global Community', 'home-about-body': 'Believers from around the world united by the living Word.', 'home-about-more': 'Learn more →',
+    'food-page-title': '📖 <em>Daily Word</em>', 'dw-sidebar-title': '📋 Recent Devotionals', 'btn-add-dw': '✏️ New Devotional',
+    'bible-page-title': '✨ <em>Bible Insights</em>', 'btn-add-bible': '✏️ New Article',
+    'board-page-title': '💬 <em>Community Forum</em>', 'board-all-posts': 'All Posts', 't-write': '✏️ Write',
+    'popular-title': '🔥 Popular Posts', 'notice-title': '📢 Notice', 'notice-text': 'A healthy, respectful space for faith exchange. Thank you! 🙏',
+    'news-page-title': '📢 <em>News</em>', 'nf-all': 'All', 'nf-event': 'Events', 'nf-mission': 'Missions', 'nf-community': 'Community',
+    'about-title': 'Agua Viva — Living Waters', 'about-desc': 'We are a global Christian community united by faith in Jesus Christ and love for the Word of God.',
+    'stat-members-l': 'Members', 'stat-posts-l': 'Posts', 'stat-dw-l': 'Devotionals', 'stat-countries-l': 'Global Community',
+    'val1-t': 'Biblical Faith', 'val1-p': 'Founded on the Word of God.', 'val2-t': 'Community', 'val2-p': 'A space of brotherly love.', 'val3-t': 'Global Mission', 'val3-p': 'Committed to the Great Commission.',
+    'top-login-btn': 'Log In / Sign Up',
+    'bc-all-h': 'All', 'bc-all-p': 'View all content',
+    'bc-historia-h': 'Biblical History', 'bc-historia-p': 'Historical context',
+    'bc-curiosidades-h': 'Trivia', 'bc-curiosidades-p': 'Fascinating facts',
+    'bc-ciencia-h': 'Science & Bible', 'bc-ciencia-p': 'Faith and reason',
+    'bc-geografia-h': 'Geography', 'bc-geografia-p': 'Biblical places',
+    'bc-personajes-h': 'Characters', 'bc-personajes-p': 'Figures of the Bible',
+  }
+};
+
+function setLang(l) {
+  lang = l;
+  document.querySelectorAll('.lang-btn').forEach((b, i) => b.classList.toggle('on', i === (l === 'es' ? 0 : 1)));
+  document.querySelectorAll('.nav-link').forEach(el => { if (el.dataset[l]) el.textContent = el.dataset[l]; });
+  const texts = TEXTS[l] || TEXTS.es;
+  Object.entries(texts).forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = val;
+  });
+  renderDW(); renderBibleGrid(); renderBoard(); renderNews();
+}
+
+// ═══════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function formatDateShort(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d)) return String(iso);
+  return `${d.getMonth()+1}.${d.getDate()}`;
+}
+
+function formatDateFull(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d)) return String(iso);
+  const days = lang === 'en'
+    ? ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']
+    : ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const months = lang === 'en'
+    ? ['January','February','March','April','May','June','July','August','September','October','November','December']
+    : ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  return lang === 'en'
+    ? `${days[d.getDay()]}, ${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`
+    : `${days[d.getDay()]}, ${d.getDate()} de ${months[d.getMonth()]} de ${d.getFullYear()}`;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+(async () => {
+  initSupabase();
+  // Auth state listener
+  if (supabase) {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) updateAuthUI(session.user);
+    supabase.auth.onAuthStateChange((_event, session) => {
+      updateAuthUI(session?.user || null);
+    });
+  }
+  // Load data
+  await Promise.all([loadDW(), loadPosts(), loadBible()]);
+  renderDW();
+  renderBoard();
+  renderBibleGrid();
+  renderNews();
+})();
+</script>
+</body>
+</html>
