@@ -651,7 +651,11 @@ td.td-sub{color:var(--muted);font-size:11px;}
 // ═══════════════════════════════════════════
 const SUPABASE_URL_KEY = 'av_supabase_url';
 const SUPABASE_KEY_KEY = 'av_supabase_key';
-const ADMIN_EMAIL = 'admin@agualiva.com'; // 관리자 이메일 (변경 가능)
+const ADMIN_EMAIL = 'jaekyeongpark01@gmail.com'; // 관리자 이메일
+
+// ── 직접 설정된 Supabase 값 ──
+const SUPABASE_URL = 'https://xsbrsdsposvprmvrinkf.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_qsYH2Nj6BAriTzCF1ySOxQ_xiBipN5S';
 
 let supabase = null;
 let lang = 'es';
@@ -665,20 +669,14 @@ let currentDWIndex = 0;
 const PER_PAGE = 10;
 
 function initSupabase() {
-  const url = localStorage.getItem(SUPABASE_URL_KEY);
-  const key = localStorage.getItem(SUPABASE_KEY_KEY);
-  if (url && key) {
-    try {
-      supabase = window.supabase.createClient(url, key);
-      document.getElementById('setup-banner').classList.remove('show');
-      return true;
-    } catch(e) {
-      console.error('Supabase init error:', e);
-      return false;
-    }
+  try {
+    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    document.getElementById('setup-banner').classList.remove('show');
+    return true;
+  } catch(e) {
+    console.error('Supabase init error:', e);
+    return false;
   }
-  document.getElementById('setup-banner').classList.add('show');
-  return false;
 }
 
 function saveSupabaseConfig() {
